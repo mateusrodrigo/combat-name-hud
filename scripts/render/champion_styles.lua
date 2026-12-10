@@ -71,21 +71,25 @@ function applyChampionStyleToLabel(label, championStyle)
         label.championScaleApplied = true
     end
 
+    local pulseTintUsesRainbow = championStyle.colorMode == "pulse_tint"
+        and championStyle.color ~= nil
+        and label.textColorMode == TEXT_COLOR_MODE.RAINBOW
+
     if championStyle.colorMode == "override" and championStyle.color ~= nil then
         label.color = withAlpha(championStyle.color, settings.textAlpha)
-    elseif championStyle.colorMode == "pulse_tint" and championStyle.color ~= nil then
-        local pulse = 0.5 + (math.sin(game:GetFrameCount() * 0.12) * 0.5)
-        label.color = blendColor(label.color, championStyle.color, pulse * (championStyle.tintStrength or 0.85), settings.textAlpha)
+    elseif championStyle.colorMode == "pulse_tint" and championStyle.color ~= nil and not pulseTintUsesRainbow then
+        label.color = blendColor(label.color, championStyle.color, getChampionPulseTintProgress(championStyle), settings.textAlpha)
     end
 
     if championStyle.rainbow then
         label.textColorMode = TEXT_COLOR_MODE.RAINBOW
-        label.rainbowTintColor = label.rainbowTintColor or KColor(1, 0.25, 0.2, 1)
-        label.rainbowTintProgress = label.rainbowTintProgress or 0
+    elseif pulseTintUsesRainbow then
+        label.textColorMode = TEXT_COLOR_MODE.RAINBOW
     elseif championStyle.colorMode ~= "preserve" then
         label.textColorMode = TEXT_COLOR_MODE.DEFAULT
         label.rainbowTintProgress = 0
     end
 
+    applyRainbowTintState(label, championStyle, 0)
     label.championStyleApplied = true
 end

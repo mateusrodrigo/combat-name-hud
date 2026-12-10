@@ -54,6 +54,38 @@ function colorWithAlphaMultiplier(color, multiplier)
     return copyColorWithAlpha(color, getColorAlpha(color) * (multiplier or 1))
 end
 
+function getHitFlashColor()
+    return KColor(1, 0.25, 0.2, 1)
+end
+
+function getChampionPulseTintProgress(championStyle)
+    if championStyle == nil or championStyle.colorMode ~= "pulse_tint" or championStyle.color == nil then
+        return 0
+    end
+
+    local pulse = 0.5 + (math.sin(game:GetFrameCount() * 0.12) * 0.5)
+    return pulse * (championStyle.tintStrength or 0.85)
+end
+
+function applyRainbowTintState(label, championStyle, hitProgress)
+    if label == nil or label.textColorMode ~= TEXT_COLOR_MODE.RAINBOW then return end
+
+    label.rainbowTintColor = nil
+    label.rainbowTintProgress = 0
+    label.rainbowHitTintColor = nil
+    label.rainbowHitTintProgress = 0
+
+    if championStyle ~= nil and championStyle.colorMode == "pulse_tint" and championStyle.color ~= nil then
+        label.rainbowTintColor = championStyle.color
+        label.rainbowTintProgress = getChampionPulseTintProgress(championStyle)
+    end
+
+    if config.showHitFlash and (hitProgress or 0) > 0 then
+        label.rainbowHitTintColor = getHitFlashColor()
+        label.rainbowHitTintProgress = hitProgress
+    end
+end
+
 function hasExplicitTextColor(settings)
     return settings.textColorMode ~= nil
         and settings.textColorMode ~= TEXT_COLOR_MODE.DEFAULT
@@ -148,7 +180,7 @@ function getContextualLabelColor(owner, entity, hitProgress, settings, isPreview
     end
 
     if config.showHitFlash and hitProgress > 0 then
-        return blendColor(baseColor, KColor(1, 0.25, 0.2, 1), hitProgress, settings.textAlpha)
+        return blendColor(baseColor, getHitFlashColor(), hitProgress, settings.textAlpha)
     end
 
     return withAlpha(baseColor, settings.textAlpha)

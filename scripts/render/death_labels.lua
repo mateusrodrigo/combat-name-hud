@@ -18,13 +18,31 @@ local function getDeathColorForCharacter(label, color)
     if label.textColorMode ~= TEXT_COLOR_MODE.RAINBOW then return nil end
 
     return function(index, alpha)
-        return getRainbowCharacterColor(index, alpha or getColorAlpha(color), label.rainbowTintColor, label.rainbowTintProgress)
+        return getRainbowCharacterColor(
+            index,
+            alpha or getColorAlpha(color),
+            label.rainbowTintColor,
+            label.rainbowTintProgress,
+            label.rainbowHitTintColor,
+            label.rainbowHitTintProgress
+        )
     end
 end
 
 local function drawDeathText(label, text, x, y, scale, color, startIndex)
     if label.textColorMode == TEXT_COLOR_MODE.RAINBOW then
-        drawRainbowTextFromIndex(text, x, y, scale, color, startIndex or 1, label.rainbowTintColor, label.rainbowTintProgress)
+        drawRainbowTextFromIndex(
+            text,
+            x,
+            y,
+            scale,
+            color,
+            startIndex or 1,
+            label.rainbowTintColor,
+            label.rainbowTintProgress,
+            label.rainbowHitTintColor,
+            label.rainbowHitTintProgress
+        )
         return
     end
 
@@ -67,7 +85,17 @@ function drawDeathEffectText(label, x, y, scale, color, progress, explodeDistanc
     elseif label.activeEffectMode == ACTIVE_LABEL_EFFECT.LETTER_WAVE then
         drawWaveText(label.text, x, y, scale, color, variationSeed, label.activeEffectFrames, colorForCharacter)
     elseif label.textColorMode == TEXT_COLOR_MODE.RAINBOW then
-        drawRainbowText(label.text, x, y, scale, color, label.rainbowTintColor, label.rainbowTintProgress)
+        drawRainbowText(
+            label.text,
+            x,
+            y,
+            scale,
+            color,
+            label.rainbowTintColor,
+            label.rainbowTintProgress,
+            label.rainbowHitTintColor,
+            label.rainbowHitTintProgress
+        )
     else
         drawText(label.text, x, y, scale, color)
     end
@@ -119,6 +147,8 @@ function spawnDeathLabelFromRenderable(label)
         color = label.color,
         rainbowTintColor = label.rainbowTintColor,
         rainbowTintProgress = label.rainbowTintProgress,
+        rainbowHitTintColor = label.rainbowHitTintColor,
+        rainbowHitTintProgress = label.rainbowHitTintProgress,
         variationSeed = label.variationSeed,
         championStyleApplied = label.championStyleApplied,
         worldPosition = label.worldPosition,
@@ -180,6 +210,8 @@ function renderLoopedDeathEffectPreview(label)
         color = label.color,
         rainbowTintColor = label.rainbowTintColor,
         rainbowTintProgress = label.rainbowTintProgress,
+        rainbowHitTintColor = label.rainbowHitTintColor,
+        rainbowHitTintProgress = label.rainbowHitTintProgress,
         variationSeed = label.variationSeed,
         championStyleApplied = label.championStyleApplied,
         worldPosition = label.worldPosition,

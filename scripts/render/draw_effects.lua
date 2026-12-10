@@ -4,7 +4,22 @@ local _ENV = CNH
 -- Desenho especial por letra. Usado por efeitos que precisam controlar cada
 -- caractere separadamente em vez de passar pelo drawText comum.
 
-function getRainbowCharacterColor(index, alpha, tintColor, tintAmount)
+local function applyRainbowTint(color, tintColor, tintAmount, alpha)
+    tintAmount = clamp(tintAmount or 0, 0, 1)
+
+    if tintColor == nil or tintAmount <= 0 then
+        return color
+    end
+
+    return KColor(
+        ((color.R or color.Red or 1) * (1 - tintAmount)) + ((tintColor.R or tintColor.Red or 1) * tintAmount),
+        ((color.G or color.Green or 1) * (1 - tintAmount)) + ((tintColor.G or tintColor.Green or 1) * tintAmount),
+        ((color.B or color.Blue or 1) * (1 - tintAmount)) + ((tintColor.B or tintColor.Blue or 1) * tintAmount),
+        alpha or 1
+    )
+end
+
+function getRainbowCharacterColor(index, alpha, tintColor, tintAmount, secondTintColor, secondTintAmount)
     local phase = (game:GetFrameCount() * 0.08) + ((index or 1) * 0.42)
     local color = KColor(
         0.62 + (math.sin(phase) * 0.38),
@@ -13,25 +28,15 @@ function getRainbowCharacterColor(index, alpha, tintColor, tintAmount)
         alpha or 1
     )
 
-    tintAmount = clamp(tintAmount or 0, 0, 1)
-
-    if tintColor ~= nil and tintAmount > 0 then
-        return KColor(
-            ((color.R or color.Red or 1) * (1 - tintAmount)) + ((tintColor.R or tintColor.Red or 1) * tintAmount),
-            ((color.G or color.Green or 1) * (1 - tintAmount)) + ((tintColor.G or tintColor.Green or 1) * tintAmount),
-            ((color.B or color.Blue or 1) * (1 - tintAmount)) + ((tintColor.B or tintColor.Blue or 1) * tintAmount),
-            alpha or 1
-        )
-    end
-
-    return color
+    color = applyRainbowTint(color, tintColor, tintAmount, alpha)
+    return applyRainbowTint(color, secondTintColor, secondTintAmount, alpha)
 end
 
 function drawRainbowCharacter(char, x, y, scale, color, index)
     drawText(char, x, y, scale, getRainbowCharacterColor(index, getColorAlpha(color)))
 end
 
-function drawRainbowTextFromIndex(text, x, y, scale, color, startIndex, tintColor, tintAmount)
+function drawRainbowTextFromIndex(text, x, y, scale, color, startIndex, tintColor, tintAmount, secondTintColor, secondTintAmount)
     local cursorX = x
     local alpha = getColorAlpha(color)
     local firstIndex = startIndex or 1
@@ -43,15 +48,15 @@ function drawRainbowTextFromIndex(text, x, y, scale, color, startIndex, tintColo
     -- Rainbow uses per-character color cycling for the fill only.
     for index = 1, string.len(text) do
         local char = string.sub(text, index, index)
-        local charColor = getRainbowCharacterColor(firstIndex + index - 1, alpha, tintColor, tintAmount)
+        local charColor = getRainbowCharacterColor(firstIndex + index - 1, alpha, tintColor, tintAmount, secondTintColor, secondTintAmount)
 
         drawTextWithoutOutline(char, cursorX, y, scale, charColor)
         cursorX = cursorX + getTextWidth(char, scale)
     end
 end
 
-drawRainbowText = function(text, x, y, scale, color, tintColor, tintAmount)
-    drawRainbowTextFromIndex(text, x, y, scale, color, 1, tintColor, tintAmount)
+drawRainbowText = function(text, x, y, scale, color, tintColor, tintAmount, secondTintColor, secondTintAmount)
+    drawRainbowTextFromIndex(text, x, y, scale, color, 1, tintColor, tintAmount, secondTintColor, secondTintAmount)
 end
 
 drawWaveText = function(text, x, y, scale, color, variationSeed, effectFrames, colorForCharacter)

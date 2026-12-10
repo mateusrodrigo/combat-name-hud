@@ -42,6 +42,8 @@ function createChampionPreviewLabel(championId)
 
     if visualStyle and visualStyle.rainbow then
         textColorMode = TEXT_COLOR_MODE.RAINBOW
+    elseif visualStyle and visualStyle.colorMode == "pulse_tint" and textColorMode == TEXT_COLOR_MODE.RAINBOW then
+        textColorMode = TEXT_COLOR_MODE.RAINBOW
     elseif visualStyle and visualStyle.colorMode ~= "preserve" then
         textColorMode = TEXT_COLOR_MODE.DEFAULT
     end
@@ -74,8 +76,10 @@ function createChampionPreviewLabel(championId)
         deathEffectMode = visualStyle and visualStyle.deathEffect or settings.deathEffectMode,
         textColorMode = textColorMode,
         color = getContextualLabelColor(LABEL_OWNER.ENEMY, nil, 0, settings),
-        rainbowTintColor = textColorMode == TEXT_COLOR_MODE.RAINBOW and KColor(1, 0.25, 0.2, 1) or nil,
+        rainbowTintColor = nil,
         rainbowTintProgress = 0,
+        rainbowHitTintColor = nil,
+        rainbowHitTintProgress = 0,
         championScaleApplied = visualStyle ~= nil
     }
 
@@ -110,6 +114,8 @@ function renderChampionStylingPreview()
             textColorMode = label.textColorMode,
             rainbowTintColor = label.rainbowTintColor,
             rainbowTintProgress = label.rainbowTintProgress,
+            rainbowHitTintColor = label.rainbowHitTintColor,
+            rainbowHitTintProgress = label.rainbowHitTintProgress,
             activeEffectMode = label.activeEffectMode,
             activeEffectFrames = label.activeEffectFrames,
             variationSeed = label.variationSeed,

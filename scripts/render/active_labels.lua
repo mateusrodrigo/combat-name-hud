@@ -18,6 +18,8 @@ function createRenderableLabel(owner, entity, name, shakeUntilFrame, isPreview, 
         activeEffectMode = championStyle.activeEffect or activeEffectMode
         if championStyle.rainbow then
             textColorMode = TEXT_COLOR_MODE.RAINBOW
+        elseif championStyle.colorMode == "pulse_tint" and textColorMode == TEXT_COLOR_MODE.RAINBOW then
+            textColorMode = TEXT_COLOR_MODE.RAINBOW
         elseif championStyle.colorMode ~= "preserve" then
             textColorMode = TEXT_COLOR_MODE.DEFAULT
         end
@@ -69,12 +71,15 @@ function createRenderableLabel(owner, entity, name, shakeUntilFrame, isPreview, 
         deathEffectMode = championStyle and championStyle.deathEffect or nil,
         textColorMode = textColorMode,
         color = labelColor,
-        rainbowTintColor = textColorMode == TEXT_COLOR_MODE.RAINBOW and KColor(1, 0.25, 0.2, 1) or nil,
-        rainbowTintProgress = (textColorMode == TEXT_COLOR_MODE.RAINBOW and config.showHitFlash and hitProgress > 0) and hitProgress or 0,
+        rainbowTintColor = nil,
+        rainbowTintProgress = 0,
+        rainbowHitTintColor = nil,
+        rainbowHitTintProgress = 0,
         championScaleApplied = championStyle ~= nil,
         championStyleApplied = championStyle ~= nil
     }
 
+    applyRainbowTintState(label, championStyle, hitProgress)
     attachWorldAnchorToLabel(label, entity, isPreview, settings)
 
     return label
@@ -90,7 +95,14 @@ function drawRenderableLabel(label, color)
 
         if color == nil and label.textColorMode == TEXT_COLOR_MODE.RAINBOW then
             colorForCharacter = function(index, alpha)
-                return getRainbowCharacterColor(index, alpha or getColorAlpha(drawColor), label.rainbowTintColor, label.rainbowTintProgress)
+                return getRainbowCharacterColor(
+                    index,
+                    alpha or getColorAlpha(drawColor),
+                    label.rainbowTintColor,
+                    label.rainbowTintProgress,
+                    label.rainbowHitTintColor,
+                    label.rainbowHitTintProgress
+                )
             end
         end
 
@@ -99,7 +111,17 @@ function drawRenderableLabel(label, color)
     end
 
     if color == nil and label.textColorMode == TEXT_COLOR_MODE.RAINBOW then
-        drawRainbowText(label.text, label.x, label.y, label.scale, drawColor, label.rainbowTintColor, label.rainbowTintProgress)
+        drawRainbowText(
+            label.text,
+            label.x,
+            label.y,
+            label.scale,
+            drawColor,
+            label.rainbowTintColor,
+            label.rainbowTintProgress,
+            label.rainbowHitTintColor,
+            label.rainbowHitTintProgress
+        )
         return
     end
 
@@ -154,6 +176,8 @@ function createRenderableLabelAtWorldPosition(owner, name, worldPosition, shakeU
         color = getContextualLabelColor(owner, nil, 0, settings),
         rainbowTintColor = settings.textColorMode == TEXT_COLOR_MODE.RAINBOW and KColor(1, 0.25, 0.2, 1) or nil,
         rainbowTintProgress = 0,
+        rainbowHitTintColor = nil,
+        rainbowHitTintProgress = 0,
         championStyleApplied = false
     }
 
